@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MADARA ADX - Design</title>
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@400;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary-bg: #1a1a2e;
+      --card-bg: #2e1a46;
+      --accent-purple: #4a2e6f;
+      --hover-purple: #6f42c1;
+      --text-light: #fff;
+      --text-muted: #888;
+    }
+
+    body {
+      font-family: 'El Messiri', sans-serif;
+      background-color: var(--primary-bg);
+      color: var(--text-light);
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    #bubble-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      filter: blur(2px);
+    }
+
+    .main-container {
+      max-width: 420px;
+      margin: 0 auto;
+      min-height: 100vh;
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .content-wrapper {
+      flex: 1;
+      padding: 20px;
+      padding-bottom: 70px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 20px;
+      background: var(--primary-bg);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .app-title {
+      font-size: 24px;
+      font-weight: bold;
+      color: var(--text-light);
+    }
+
+    .header-icons {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .header-icons i {
+      /* Increased size for the icon */
+      font-size: 28px;
+      color: #ccc;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .header-icons i:hover {
+      color: var(--text-light);
+      transform: scale(1.2);
+    }
+
+    .user-avatar {
+      /* Increased size for the user avatar */
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--text-light);
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .user-avatar:hover {
+      transform: scale(1.1);
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+    }
+
+    .game-list {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .game-card {
+      background-color: var(--card-bg);
+      padding: 15px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+      display: flex;
+      flex-direction: column;
+      animation: fadeInUp 0.6s ease forwards;
+      opacity: 0;
+    }
+
+    @keyframes fadeInUp {
+      0% { transform: translateY(20px); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+
+    .game-info {
+      display: flex;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .game-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      margin-right: 10px;
+      object-fit: cover;
+      animation: pulse 2s infinite;
+      border: 2px solid var(--text-light);
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.4); }
+      70% { transform: scale(1.05); box-shadow: 0 0 15px 5px rgba(255, 255, 255, 0); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
+    }
+
+    .game-name {
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .game-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .action-btn {
+      background: var(--accent-purple);
+      border: none;
+      color: var(--text-light);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .action-btn:hover {
+      background: var(--hover-purple);
+      transform: scale(1.05);
+      box-shadow: 0 0 10px rgba(111, 66, 193, 0.8);
+    }
+
+    .action-text {
+      font-size: 14px;
+      font-style: italic;
+      color: var(--text-muted);
+    }
+
+    .footer-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto;
+      background-color: var(--primary-bg);
+      padding: 10px 20px;
+      text-align: center;
+      box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.2);
+      z-index: 1000;
+    }
+
+    .footer-text {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="bubble-canvas"></canvas>
+
+<div class="main-container">
+  <header class="header">
+    <div class="app-title">MADARA ADX</div>
+    <div class="header-icons">
+      <a href="https://t.me/madarabhai98" target="_blank" rel="noopener noreferrer"><i class="fas fa-bell"></i></a>
+      <img class="user-avatar" src="https://firebasestorage.googleapis.com/v0/b/i-to-u.appspot.com/o/publicimage%2F1000005103.png?alt=media&token=a303a3a7-fc70-4957-ae74-40ce39495e12" alt="User Avatar" />
+    </div>
+  </header>
+
+  <div class="content-wrapper">
+    <section class="game-list">
+      </section>
+  </div>
+
+  <footer class="footer-nav">
+    <div class="footer-text">
+      © 2025 Madara ADX All rights reserved.
+    </div>
+  </footer>
+</div>
+
+<script>
+  const gamesData = [
+    {
+      name: "51 GAME",
+      logo: "https://firebasestorage.googleapis.com/v0/b/i-to-u.appspot.com/o/publicimage%2F1000005127.jpg?alt=media&token=a1a646cf-c5e5-4545-9924-77596a9b6329",
+      bigSmallLink: "https://madaraop967.github.io/ADX-MADARA-p5b/",
+      numberLink: "https://madaraop967.github.io/ADX-MADARA-p5n/",
+      actionText: "Ace",
+    },
+    {
+      name: "91 CLUB",
+      logo: "https://firebasestorage.googleapis.com/v0/b/i-to-u.appspot.com/o/publicimage%2F1000005129.jpg?alt=media&token=eb8466c8-4017-4a91-afc7-418b6f299ad6",
+      bigSmallLink: "https://madaraop967.github.io/ADX-MADARA-p4b/",
+      numberLink: "https://madaraop967.github.io/ADX-MADARA-p4n/",
+      actionText: "Win",
+    },
+    {
+      name: "BDG WIN",
+      logo: "https://firebasestorage.googleapis.com/v0/b/i-to-u.appspot.com/o/publicimage%2F1000005131.jpg?alt=media&token=bf68a81c-2f78-4342-b1ee-3642483f2d74",
+      bigSmallLink: "https://madaraop967.github.io/ADX-MADARA-p3b/",
+      numberLink: "https://madaraop967.github.io/ADX-MADARA-p3n/",
+      actionText: "Zap",
+    },
+    {
+      name: "JALWA GAME",
+      logo: "https://firebasestorage.googleapis.com/v0/b/i-to-u.appspot.com/o/publicimage%2F1000005133.jpg?alt=media&token=9b186df2-d590-4a2c-854e-d98d0b4f47f6",
+      bigSmallLink: "https://madaraop967.github.io/ADX-MADARA-p/",
+      numberLink: "https://madaraop967.github.io/ADX-MADARA-p2/",
+      actionText: "Bat",
+    },
+  ];
+
+  const gameListSection = document.querySelector(".game-list");
+
+  function createGameCard(game) {
+    const card = document.createElement("div");
+    card.className = "game-card";
+
+    card.innerHTML = `
+      <div class="game-info">
+        <img class="game-logo" src="${game.logo}" alt="${game.name} logo"/>
+        <span class="game-name">${game.name}</span>
+      </div>
+      <div class="game-actions">
+        <button class="action-btn" onclick="window.location.href='${game.bigSmallLink}'">BigSmall</button>
+        <button class="action-btn" onclick="window.location.href='${game.numberLink}'">Number #</button>
+        <span class="action-text">${game.actionText}</span>
+      </div>
+    `;
+    return card;
+  }
+
+  gamesData.forEach((game, index) => {
+    const card = createGameCard(game);
+    card.style.animationDelay = `${index * 0.1}s`;
+    gameListSection.appendChild(card);
+  });
+
+  // Background animation script
+  const canvas = document.getElementById("bubble-canvas");
+  const ctx = canvas.getContext("2d");
+
+  let particles = [];
+  const colors = ["rgba(186,85,211,0.2)", "rgba(147,112,219,0.2)", "rgba(255,255,255,0.1)"];
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+
+  window.addEventListener("resize", resizeCanvas);
+  resizeCanvas();
+
+  class Particle {
+    constructor() {
+      this.reset();
+    }
+    reset() {
+      this.x = Math.random() * canvas.width;
+      this.y = canvas.height + Math.random() * 100;
+      this.radius = Math.random() * 6 + 3;
+      this.speed = Math.random() * 0.6 + 0.2;
+      this.alpha = Math.random() * 0.5 + 0.2;
+      this.color = colors[Math.floor(Math.random() * colors.length)];
+    }
+    update() {
+      this.y -= this.speed;
+      if (this.y < -10) this.reset();
+    }
+    draw() {
+      let gradient = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.radius);
+      gradient.addColorStop(0, this.color);
+      gradient.addColorStop(1, "transparent");
+
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+      ctx.fillStyle = gradient;
+      ctx.fill();
+    }
+  }
+
+  function initParticles(count) {
+    particles = [];
+    for (let i = 0; i < count; i++) {
+      particles.push(new Particle());
+    }
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => {
+      p.update();
+      p.draw();
+    });
+    requestAnimationFrame(animate);
+  }
+
+  initParticles(80); 
+  animate();
+</script>
+
+</body>
+</html>
